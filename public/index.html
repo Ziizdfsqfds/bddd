@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Accès Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #070b14;
+    --bg2: #0d1220;
+    --bg3: #111828;
+    --card: #131c2e;
+    --card2: #192338;
+    --gold: #4a9eff;
+    --gold2: #7bb8ff;
+    --gold-dim: rgba(74,158,255,0.12);
+    --text: #c8d8f0;
+    --text-dim: #4a6080;
+    --border: rgba(74,158,255,0.12);
+    --border2: rgba(74,158,255,0.28);
+    --green: #0d2040;
+    --input-bg: #0a1020;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.4;
+  }
+
+  /* TOP NAV */
+  .topnav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: center;
+    padding: 14px 20px;
+    background: rgba(10,13,9,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 5px;
+  }
+
+  .nav-tab {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .nav-tab:hover { color: var(--text); background: var(--gold-dim); }
+  .nav-tab.active {
+    background: var(--gold-dim);
+    color: var(--gold2);
+    border: 1px solid var(--border2);
+  }
+
+  .nav-right {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+
+  .dot-live { width: 8px; height: 8px; background: #4a9eff; border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* MAIN CONTAINER */
+  .main { position: relative; z-index: 1; }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* HERO SECTION */
+  .hero {
+    text-align: center;
+    padding: 70px 20px 40px;
+  }
+
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(42px, 7vw, 72px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .hero h1 span { color: var(--gold2); }
+
+  .hero-line {
+    width: 50px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #4a9eff, transparent);
+    margin: 18px auto;
+  }
+
+  .hero p {
+    color: var(--text-dim);
+    font-size: 15px;
+    max-width: 480px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* SECTION TABS */
+  .section-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    padding: 40px 20px 0;
+  }
+
+  .sec-tab {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 10px 24px;
+    border: none;
+    background: transparent;
+    color: var(--text-dim);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .sec-tab:hover { color: var(--text); }
+  .sec-tab.active {
+    color: var(--gold2);
+    border: 1px solid var(--border2);
+    border-radius: 30px;
+    border-bottom: 1px solid var(--border2);
+    background: var(--gold-dim);
+  }
+
+  /* FORM CARD */
+  .form-card {
+    max-width: 900px;
+    margin: 30px auto 0;
+    padding: 0 20px;
+  }
+
+  .form-inner {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 32px;
+  }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .form-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+  .form-grid.one { grid-template-columns: 1fr; }
+
+  .field { display: flex; flex-direction: column; gap: 8px; }
+  .field-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .field-label svg { opacity: 0.5; }
+
+  .field input, .field select, .field textarea {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px 12px 38px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border 0.2s;
+    width: 100%;
+  }
+
+  .field textarea { padding: 12px 14px; resize: vertical; min-height: 80px; }
+  .field select { padding: 12px 14px; }
+
+  .field input:focus, .field select:focus, .field textarea:focus {
+    border-color: var(--border2);
+  }
+
+  .field input::placeholder { color: var(--text-dim); opacity: 0.6; }
+
+  .input-wrap { position: relative; }
+  .input-wrap svg {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .field-gap { margin-top: 20px; }
+
+  /* BUTTON */
+  .btn-gold {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    width: 100%;
+    max-width: 500px;
+    margin: 32px auto 0;
+    padding: 17px 30px;
+    background: linear-gradient(135deg, #1a6fd4, #4a9eff);
+    border: none;
+    border-radius: 12px;
+    color: #ffffff;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(74,158,255,0.2);
+  }
+
+  .btn-gold:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 30px rgba(74,158,255,0.35);
+  }
+
+  .btn-ghost {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    background: transparent;
+    border: 1px solid var(--border2);
+    border-radius: 10px;
+    color: var(--gold);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-ghost:hover { background: var(--gold-dim); }
+
+  .btn-danger {
+    padding: 7px 13px;
+    background: rgba(180,50,50,0.15);
+    border: 1px solid rgba(180,50,50,0.3);
+    border-radius: 8px;
+    color: #e07070;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-danger:hover { background: rgba(180,50,50,0.3); }
+
+  .secure-note {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 11px;
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  /* ===== DOSSIERS PAGE ===== */
+  .dossiers-page { padding: 50px 20px; max-width: 1000px; margin: 0 auto; }
+
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .page-title span { color: var(--gold2); }
+  .page-sub { color: var(--text-dim); font-size: 14px; margin-bottom: 32px; }
+
+  /* UPLOAD ZONE */
+  .upload-zone {
+    border: 2px dashed var(--border2);
+    border-radius: 16px;
+    padding: 50px 30px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--card);
+    margin-bottom: 30px;
+    position: relative;
+  }
+
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: var(--gold);
+    background: var(--gold-dim);
+  }
+
+  .upload-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+
+  .upload-icon { font-size: 36px; margin-bottom: 12px; }
+  .upload-zone h3 { font-family: 'Syne', sans-serif; font-size: 18px; margin-bottom: 6px; color: var(--text); }
+  .upload-zone p { color: var(--text-dim); font-size: 13px; }
+
+  /* FILES LIST */
+  .files-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+
+  .files-header h3 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; }
+
+  .file-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px 20px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    transition: border 0.2s;
+  }
+
+  .file-item:hover { border-color: var(--border2); }
+
+  .file-icon { font-size: 22px; flex-shrink: 0; }
+
+  .file-info { flex: 1; min-width: 0; }
+  .file-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .file-meta { color: var(--text-dim); font-size: 12px; margin-top: 3px; }
+
+  .file-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+
+  .btn-download {
+    padding: 7px 13px;
+    background: var(--gold-dim);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    color: var(--gold);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .btn-download:hover { background: rgba(201,168,76,0.25); }
+
+  .empty-state {
+    text-align: center;
+    padding: 50px 20px;
+    color: var(--text-dim);
+  }
+  .empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; opacity: 0.4; }
+
+  /* ===== BDD PAGE ===== */
+  .bdd-page { padding: 50px 20px; max-width: 1100px; margin: 0 auto; }
+
+  .bdd-grid { display: grid; grid-template-columns: 340px 1fr; gap: 24px; }
+
+  .bdd-add-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    height: fit-content;
+    position: sticky;
+    top: 80px;
+  }
+
+  .bdd-add-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bdd-field { margin-bottom: 14px; }
+  .bdd-label {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 7px;
+  }
+
+  .bdd-input {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 13px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    outline: none;
+    transition: border 0.2s;
+  }
+  .bdd-input:focus { border-color: var(--border2); }
+  .bdd-input::placeholder { color: var(--text-dim); opacity: 0.6; }
+
+  .btn-add {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #1a6fd4, #4a9eff);
+    border: none;
+    border-radius: 10px;
+    color: #ffffff;
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    margin-top: 6px;
+    transition: all 0.2s;
+  }
+  .btn-add:hover { opacity: 0.9; transform: translateY(-1px); }
+
+  /* TABLE */
+  .bdd-table-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+
+  .bdd-table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .bdd-table-header h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+  }
+
+  .search-bdd {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px 8px 34px;
+    color: var(--text);
+    font-size: 13px;
+    outline: none;
+    width: 200px;
+    position: relative;
+    transition: border 0.2s;
+  }
+  .search-bdd:focus { border-color: var(--border2); }
+  .search-bdd::placeholder { color: var(--text-dim); opacity: 0.6; }
+
+  .search-wrap { position: relative; }
+  .search-wrap svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); opacity: 0.4; }
+
+  table { width: 100%; border-collapse: collapse; }
+  thead { background: var(--bg3); }
+  th {
+    padding: 12px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+  td {
+    padding: 13px 16px;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(201,168,76,0.03); }
+
+  .tag {
+    display: inline-flex;
+    padding: 3px 9px;
+    background: var(--gold-dim);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    font-size: 11px;
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: var(--card2);
+    border: 1px solid var(--border2);
+    border-radius: 12px;
+    padding: 14px 20px;
+    color: var(--text);
+    font-size: 14px;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transform: translateY(80px);
+    opacity: 0;
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    max-width: 320px;
+  }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  /* RESULTS SECTION */
+  .results-card {
+    max-width: 900px;
+    margin: 24px auto 60px;
+    padding: 0 20px;
+  }
+
+  .result-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform: none; } }
+
+  .result-avatar {
+    width: 44px;
+    height: 44px;
+    background: var(--gold-dim);
+    border: 1px solid var(--border2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .result-info { flex: 1; }
+  .result-name { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; }
+  .result-details { color: var(--text-dim); font-size: 13px; margin-top: 4px; }
+
+  @media (max-width: 768px) {
+    .bdd-grid { grid-template-columns: 1fr; }
+    .form-grid.three { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ===== LOGIN ===== */
+  #login-screen {
+    position: fixed; inset: 0; background: var(--bg); z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .login-box {
+    background: var(--card); border: 1px solid var(--border2);
+    border-radius: 20px; padding: 48px 40px; width: 100%; max-width: 380px; text-align: center;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .login-logo { font-family: 'Syne', sans-serif; font-size: 30px; font-weight: 800; margin-bottom: 6px; }
+  .login-logo span { color: var(--gold2); }
+  .login-sub { color: var(--text-dim); font-size: 13px; margin-bottom: 30px; }
+  .login-field { margin-bottom: 14px; text-align: left; }
+  .login-label { font-size: 11px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 7px; }
+  .login-input { width: 100%; background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none; transition: border .2s; }
+  .login-input:focus { border-color: var(--border2); }
+  .login-input::placeholder { color: var(--text-dim); opacity: .6; }
+  .login-error { color: #e07070; font-size: 12px; margin-top: 8px; display: none; }
+  .btn-login { width: 100%; padding: 14px; margin-top: 10px; background: linear-gradient(135deg, #1a6fd4, #4a9eff); border: none; border-radius: 10px; color: #ffffff; font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; transition: all .2s; }
+  .btn-login:hover { opacity: .9; transform: translateY(-1px); }
+
+  /* ===== DRAPEAUX ===== */
+  .nav-flags { display: flex; gap: 7px; align-items: center; }
+  .flag-img { width: 26px; height: 18px; border-radius: 3px; object-fit: cover; display: block; cursor: default; transition: transform .2s; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
+  .flag-img:hover { transform: scale(1.18); }
+  .nav-logout { display: flex; align-items: center; gap: 6px; color: var(--text-dim); font-size: 12px; cursor: pointer; padding: 6px 10px; border-radius: 8px; transition: all .2s; border: 1px solid transparent; margin-left: 4px; }
+  .nav-logout:hover { color: #e07070; border-color: rgba(180,50,50,.3); background: rgba(180,50,50,.1); }
+
+  /* ===== GAMING PAGE ===== */
+  .gaming-page { padding: 60px 20px; max-width: 860px; margin: 0 auto; }
+  .gaming-badge { display: inline-flex; align-items: center; gap: 7px; padding: 5px 14px; background: var(--gold-dim); border: 1px solid var(--border2); border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-bottom: 20px; }
+  .gaming-title { font-family: 'Syne', sans-serif; font-size: clamp(36px,6vw,58px); font-weight: 800; margin-bottom: 6px; line-height: 1.05; }
+  .gaming-title span { color: var(--gold2); }
+  .gaming-underline { width: 40px; height: 2px; background: linear-gradient(90deg, #4a9eff, transparent); margin-bottom: 14px; }
+  .gaming-sub { color: var(--text-dim); font-size: 14px; margin-bottom: 48px; }
+  .gaming-search-wrap { display: flex; background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 40px; box-shadow: 0 4px 30px rgba(0,0,0,.3); }
+  .gaming-search-box { position: relative; flex: 1; display: flex; align-items: center; border-right: 1px solid var(--border); }
+  .gaming-search-icon { position: absolute; left: 20px; opacity: .4; pointer-events: none; flex-shrink: 0; }
+  .gaming-search-input { flex: 1; background: transparent; border: none; outline: none; padding: 20px 20px 20px 52px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 15px; }
+  .gaming-search-input::placeholder { color: var(--text-dim); opacity: .7; }
+  .gaming-search-btn { padding: 18px 28px; background: linear-gradient(135deg, #1a6fd4, #4a9eff); border: none; color: #ffffff; font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: all .2s; display: flex; align-items: center; gap: 8px; white-space: nowrap; flex-shrink: 0; }
+  .gaming-search-btn:hover { opacity: .9; }
+  .gaming-empty { text-align: center; padding: 60px 20px; background: var(--card); border: 1px solid var(--border); border-radius: 18px; }
+  .gaming-avatar-box { width: 72px; height: 72px; background: var(--bg3); border-radius: 14px; margin: 0 auto 24px; display: flex; align-items: center; justify-content: center; }
+  .gaming-ready-title { font-size: 16px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 10px; font-family: monospace; }
+  .gaming-ready-sub { color: var(--text-dim); font-size: 13px; font-family: monospace; max-width: 380px; margin: 0 auto; line-height: 1.7; }
+  .gaming-result { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 14px; animation: fadeIn .3s ease; }
+  .gaming-result-header { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 14px; }
+  .gaming-result-avatar { width: 44px; height: 44px; background: var(--gold-dim); border: 1px solid var(--border2); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; flex-shrink: 0; }
+  .gaming-result-name { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 700; }
+  .gaming-result-sub { color: var(--text-dim); font-size: 12px; font-family: monospace; margin-top: 2px; }
+  .gaming-result-body { padding: 20px 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .gaming-field { background: var(--bg3); border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; }
+  .gaming-field-label { font-size: 10px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-bottom: 5px; }
+  .gaming-field-value { font-size: 13px; font-family: monospace; word-break: break-all; }
+
+
+
+  /* SECTION TABS */
+  .section-tabs {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    padding: 36px 20px 0;
+  }
+  .sec-tab {
+    display: flex; align-items: center; gap: 7px;
+    padding: 10px 24px; border: none; background: transparent;
+    color: var(--text-dim); font-family: 'DM Sans', sans-serif;
+    font-size: 12px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; cursor: pointer; transition: all 0.2s;
+    border-bottom: 1px solid var(--border);
+  }
+  .sec-tab:hover { color: var(--text); }
+  .sec-tab.active {
+    color: var(--gold2); border: 1px solid var(--border2);
+    border-radius: 30px; border-bottom: 1px solid var(--border2);
+    background: var(--gold-dim);
+  }
+
+
+  /* ===== HISTORIQUE & CONNEXIONS ===== */
+  .histo-page, .conn-page { padding: 50px 20px; max-width: 1000px; margin: 0 auto; }
+
+  .histo-item {
+    display: flex; align-items: flex-start; gap: 16px;
+    padding: 16px 20px; background: var(--card);
+    border: 1px solid var(--border); border-radius: 12px;
+    margin-bottom: 10px; transition: border .2s; animation: fadeIn .3s ease;
+  }
+  .histo-item:hover { border-color: var(--border2); }
+  .histo-icon {
+    width: 38px; height: 38px; background: var(--gold-dim);
+    border: 1px solid var(--border2); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; font-size: 16px;
+  }
+  .histo-info { flex: 1; }
+  .histo-keywords { font-size: 14px; font-weight: 600; color: var(--text); }
+  .histo-keywords span { color: var(--gold2); background: var(--gold-dim); padding: 2px 8px; border-radius: 6px; margin-right: 5px; font-size: 13px; }
+  .histo-meta { color: var(--text-dim); font-size: 12px; margin-top: 4px; }
+  .histo-results { font-size: 11px; color: var(--gold); background: var(--gold-dim); border: 1px solid var(--border2); border-radius: 20px; padding: 3px 10px; flex-shrink: 0; align-self: center; }
+
+  .histo-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+  .histo-clear { padding: 8px 16px; background: rgba(180,50,50,.1); border: 1px solid rgba(180,50,50,.3); border-radius: 8px; color: #e07070; font-size: 12px; cursor: pointer; transition: all .2s; }
+  .histo-clear:hover { background: rgba(180,50,50,.25); }
+
+  .conn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; margin-top: 24px; }
+  .conn-stat {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 24px; text-align: center;
+  }
+  .conn-stat-num { font-family: 'Syne', sans-serif; font-size: 42px; font-weight: 800; color: var(--gold2); line-height: 1; margin-bottom: 8px; }
+  .conn-stat-label { color: var(--text-dim); font-size: 13px; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+  .conn-live { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; font-size: 12px; color: var(--text-dim); }
+
+  .conn-item { display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: var(--card); border: 1px solid var(--border); border-radius: 11px; margin-bottom: 9px; }
+  .conn-avatar { width: 36px; height: 36px; background: var(--gold-dim); border: 1px solid var(--border2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+  .conn-info { flex: 1; }
+  .conn-name { font-size: 14px; font-weight: 600; }
+  .conn-time { color: var(--text-dim); font-size: 12px; margin-top: 2px; }
+  .conn-badge { width: 8px; height: 8px; background: #4caf50; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 6px #4caf5088; }
+
+
+  /* ===== ADMIN ===== */
+  .admin-page { padding: 40px 20px; max-width: 1100px; margin: 0 auto; }
+  .admin-tabs { display: flex; gap: 6px; margin-bottom: 28px; border-bottom: 1px solid var(--border); padding-bottom: 0; }
+  .admin-tab {
+    padding: 10px 22px; border: none; background: transparent;
+    color: var(--text-dim); font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 600; cursor: pointer; transition: all .2s;
+    border-bottom: 2px solid transparent; margin-bottom: -1px;
+  }
+  .admin-tab:hover { color: var(--text); }
+  .admin-tab.active { color: var(--gold2); border-bottom-color: var(--gold2); }
+  .admin-section { display: none; }
+  .admin-section.active { display: block; }
+
+  .admin-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+  .admin-stat { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 22px; text-align: center; }
+  .admin-stat-num { font-family: 'Syne', sans-serif; font-size: 38px; font-weight: 800; color: var(--gold2); line-height: 1; margin-bottom: 7px; }
+  .admin-stat-label { color: var(--text-dim); font-size: 12px; text-transform: uppercase; letter-spacing: .08em; font-weight: 600; }
+
+  .histo-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+  .histo-header h3 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; }
+  .histo-clear { padding: 8px 16px; background: rgba(180,50,50,.1); border: 1px solid rgba(180,50,50,.3); border-radius: 8px; color: #e07070; font-size: 12px; cursor: pointer; transition: all .2s; }
+  .histo-clear:hover { background: rgba(180,50,50,.25); }
+
+  .histo-item { display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: var(--card); border: 1px solid var(--border); border-radius: 11px; margin-bottom: 9px; transition: border .2s; animation: fadeIn .3s ease; }
+  .histo-item:hover { border-color: var(--border2); }
+  .histo-icon { width: 36px; height: 36px; background: var(--gold-dim); border: 1px solid var(--border2); border-radius: 9px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 15px; }
+  .histo-info { flex: 1; }
+  .histo-keywords { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .histo-keywords span { color: var(--gold2); background: var(--gold-dim); padding: 1px 7px; border-radius: 5px; margin-right: 4px; font-size: 12px; }
+  .histo-meta { color: var(--text-dim); font-size: 11px; }
+  .histo-user { display: inline-flex; align-items: center; gap: 4px; background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 2px 8px; font-size: 11px; color: var(--text-dim); margin-left: 6px; }
+  .histo-results { font-size: 11px; padding: 3px 10px; border-radius: 20px; flex-shrink: 0; }
+  .histo-results.found { color: var(--gold); background: var(--gold-dim); border: 1px solid var(--border2); }
+  .histo-results.empty { color: #e07070; background: rgba(180,50,50,.1); border: 1px solid rgba(180,50,50,.25); }
+
+  .conn-item { display: flex; align-items: center; gap: 14px; padding: 14px 18px; background: var(--card); border: 1px solid var(--border); border-radius: 11px; margin-bottom: 9px; }
+  .conn-avatar { width: 36px; height: 36px; background: var(--gold-dim); border: 1px solid var(--border2); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0; }
+  .conn-info { flex: 1; }
+  .conn-name { font-size: 14px; font-weight: 600; }
+  .conn-time { color: var(--text-dim); font-size: 12px; margin-top: 2px; }
+  .conn-badge { width: 8px; height: 8px; background: #4caf50; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 6px #4caf5088; }
+
+  /* Modal code */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.7); z-index: 9998; display: none; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+  .modal-box { background: var(--card); border: 1px solid var(--border2); border-radius: 16px; padding: 32px; width: 100%; max-width: 340px; text-align: center; }
+  .modal-box h3 { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+  .modal-box p { color: var(--text-dim); font-size: 13px; margin-bottom: 20px; }
+  .modal-input { width: 100%; background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 18px; text-align: center; letter-spacing: .3em; outline: none; transition: border .2s; }
+  .modal-input:focus { border-color: var(--border2); }
+  .modal-error { color: #e07070; font-size: 12px; margin-top: 8px; display: none; }
+  .modal-btns { display: flex; gap: 10px; margin-top: 18px; }
+  .modal-cancel { flex: 1; padding: 11px; background: transparent; border: 1px solid var(--border); border-radius: 9px; color: var(--text-dim); cursor: pointer; font-size: 13px; transition: all .2s; }
+  .modal-cancel:hover { border-color: var(--border2); color: var(--text); }
+  .modal-confirm { flex: 1; padding: 11px; background: linear-gradient(135deg, #1a6fd4, #4a9eff); border: none; border-radius: 9px; color: #ffffff; font-weight: 700; font-size: 13px; cursor: pointer; transition: all .2s; }
+  .modal-confirm:hover { opacity: .9; }
+
+
+  /* ===== WARNINGS ===== */
+  #devtools-warning {
+    display: none;
+    position: fixed; inset: 0; z-index: 99999;
+    background: rgba(0,0,0,0.97);
+    align-items: center; justify-content: center;
+    flex-direction: column; gap: 20px;
+    text-align: center; padding: 40px;
+  }
+  #size-warning {
+    display: none;
+    position: fixed; inset: 0; z-index: 9998;
+    background: rgba(0,0,0,0.97);
+    align-items: center; justify-content: center;
+    flex-direction: column; gap: 20px;
+    text-align: center; padding: 40px;
+  }
+  .warn-icon { font-size: 64px; animation: pulse 1s infinite; }
+  .warn-title {
+    font-family: 'Syne', sans-serif; font-size: clamp(22px, 4vw, 36px);
+    font-weight: 800; color: #e07070; letter-spacing: .02em;
+  }
+  .warn-sub { color: #6a7a64; font-size: 15px; max-width: 440px; line-height: 1.7; }
+  .warn-code {
+    font-family: monospace; font-size: 12px; color: #3a4a36;
+    border: 1px solid #1a2118; border-radius: 8px; padding: 8px 16px;
+    background: #0a0d09; letter-spacing: .05em;
+  }
+
+
+  .btn-refresh {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 14px; background: var(--gold-dim);
+    border: 1px solid var(--border2); border-radius: 8px;
+    color: var(--gold); font-size: 12px; cursor: pointer; transition: all .2s;
+  }
+  .btn-refresh:hover { background: rgba(201,168,76,.25); }
+  .btn-refresh.spinning svg { animation: spin 0.6s linear infinite; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+
+  /* ===== FICHE EMPLOYÉ ===== */
+  .fiche-card {
+    background: var(--card); border: 1px solid var(--border2);
+    border-radius: 16px; overflow: hidden; margin-bottom: 16px;
+    animation: fadeIn .3s ease;
+  }
+  .fiche-header {
+    background: linear-gradient(135deg, var(--bg3), var(--card2));
+    padding: 20px 24px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 16px;
+  }
+  .fiche-avatar {
+    width: 52px; height: 52px; background: var(--gold-dim);
+    border: 2px solid var(--border2); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; flex-shrink: 0;
+  }
+  .fiche-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; }
+  .fiche-source { color: var(--text-dim); font-size: 12px; margin-top: 3px; }
+  .fiche-body { padding: 20px 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .fiche-field { background: var(--bg3); border: 1px solid var(--border); border-radius: 9px; padding: 12px 14px; }
+  .fiche-field-label { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-bottom: 5px; }
+  .fiche-field-value { font-size: 13px; color: var(--text); word-break: break-word; }
+
+
+  /* ===== POPUP FICHE EMPLOYÉ ===== */
+  #fiche-overlay {
+    display: none; position: fixed; inset: 0; z-index: 9000;
+    background: rgba(0,0,0,0.75); backdrop-filter: blur(6px);
+    align-items: center; justify-content: center; padding: 20px;
+  }
+  #fiche-overlay.open { display: flex; }
+  .fiche-popup {
+    background: var(--card); border: 1px solid var(--border2);
+    border-radius: 20px; width: 100%; max-width: 780px;
+    max-height: 85vh; overflow-y: auto; animation: fadeIn .25s ease;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+  .fiche-popup-header {
+    position: sticky; top: 0; z-index: 1;
+    background: var(--bg3); border-bottom: 1px solid var(--border);
+    padding: 18px 24px; display: flex; align-items: center; gap: 14px;
+  }
+  .fiche-popup-avatar {
+    width: 52px; height: 52px; border-radius: 50%;
+    background: var(--gold-dim); border: 2px solid var(--border2);
+    display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink:0;
+  }
+  .fiche-popup-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 800; flex: 1; }
+  .fiche-popup-source { color: var(--text-dim); font-size: 12px; margin-top: 2px; }
+  .fiche-popup-close {
+    width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border);
+    background: transparent; color: var(--text-dim); font-size: 18px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all .2s; flex-shrink: 0;
+  }
+  .fiche-popup-close:hover { background: rgba(180,50,50,.2); color: #e07070; border-color: rgba(180,50,50,.4); }
+  .fiche-popup-body { padding: 24px; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
+  .fiche-popup-field { background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 13px 15px; }
+  .fiche-popup-field-label { font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--gold); margin-bottom: 5px; }
+  .fiche-popup-field-value { font-size: 13px; color: var(--text); word-break: break-word; }
+
+  /* Résultats cliquables */
+  .result-item.clickable { cursor: pointer; }
+  .result-item.clickable:hover { border-color: var(--gold); background: rgba(201,168,76,0.05); }
+  .result-item .fiche-hint { font-size: 11px; color: var(--gold); margin-top: 6px; opacity: .7; }
+
+</style>
+</head>
+<body>
+
+
+<!-- DEVTOOLS WARNING -->
+<div id="devtools-warning">
+  <div class="warn-icon">🚫</div>
+  <div class="warn-title">ACCÈS INTERDIT</div>
+  <p class="warn-sub">Les outils de développement sont détectés. Fermez-les immédiatement pour continuer.</p>
+  <div class="warn-code">ERR_DEVTOOLS_DETECTED · ACCÈS BLOQUÉ</div>
+</div>
+
+<!-- SIZE WARNING -->
+<div id="size-warning">
+  <div class="warn-icon">⚠️</div>
+  <div class="warn-title">FENÊTRE TROP PETITE</div>
+  <p class="warn-sub">Cette application nécessite une fenêtre <strong style="color:var(--gold2)">maximisée</strong>. Agrandissez la fenêtre à son maximum pour continuer.</p>
+  <div class="warn-code">FENÊTRE MAXIMISÉE REQUISE</div>
+</div>
+
+<!-- APP -->
+
+
+<!-- TOP NAV -->
+<nav class="topnav">
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="switchPage('recherche', this)">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Recherche
+    </button>
+    <button class="nav-tab" onclick="switchPage('dossiers', this)">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      Dossiers
+    </button>
+    <button class="nav-tab" onclick="switchPage('bdd', this)">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+      Base de Données
+    </button>
+    <button class="nav-tab" onclick="switchPage('gaming', this)">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12h.01M7 12h2m-1-1v2"/><circle cx="17" cy="12" r="1"/></svg>
+      Gaming
+    </button>
+    <button class="nav-tab" onclick="switchPage('admin', this)">
+      <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      Admin
+    </button>
+
+  </div>
+  <div class="nav-right">
+    <div class="nav-flags">
+      <img class="flag-img" src="https://flagcdn.com/w40/dz.png" title="Algérie" alt="DZ">
+      <img class="flag-img" src="https://flagcdn.com/w40/tn.png" title="Tunisie" alt="TN">
+      <img class="flag-img" src="https://flagcdn.com/w40/ma.png" title="Maroc" alt="MA">
+    </div>
+    <div class="nav-logout" onclick="deconnexion()">
+      <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Déconnexion
+    </div>
+  </div>
+</nav>
+
+<main class="main">
+
+  <!-- PAGE : RECHERCHE -->
+  <div class="page active" id="page-recherche">
+    <div class="hero">
+      <h1>Accès <span>Panel</span></h1>
+      <div class="hero-line"></div>
+      <p>Combinez plusieurs critères pour retrouver une personne parmi des milliards d'enregistrements.</p>
+    </div>
+
+
+
+    <!-- TABS : IDENTITÉ / LOCALISATION -->
+    <div class="section-tabs">
+      <button class="sec-tab active" onclick="switchTab('identite', this)">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        IDENTITÉ
+      </button>
+      <button class="sec-tab" onclick="switchTab('localisation', this)">
+        <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+        LOCALISATION
+      </button>
+    </div>
+
+    <!-- TAB: IDENTITE -->
+    <div class="form-card" id="tab-identite">
+      <div class="form-inner">
+        <div class="form-grid">
+          <div class="field">
+            <div class="field-label">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              NOM
+            </div>
+            <div class="input-wrap">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input type="text" placeholder="Ex: Savy" id="s-nom">
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              PRÉNOM
+            </div>
+            <div class="input-wrap">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              <input type="text" placeholder="Ex: Mickael" id="s-prenom">
+            </div>
+          </div>
+        </div>
+        <div class="form-grid three field-gap">
+          <div class="field">
+            <div class="field-label">JOUR (NAISSANCE)</div>
+            <div class="input-wrap">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <input type="text" placeholder="Ex: 15" id="s-jour" maxlength="2">
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label">MOIS (NAISSANCE)</div>
+            <div class="input-wrap">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <input type="text" placeholder="Ex: 01" id="s-mois" maxlength="2">
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label">ANNÉE (NAISSANCE)</div>
+            <div class="input-wrap">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <input type="text" placeholder="Ex: 1990" id="s-annee" maxlength="4">
+            </div>
+          </div>
+        </div>
+        <div class="form-grid one field-gap">
+          <div class="field" style="max-width:300px">
+            <div class="field-label">TÉLÉPHONE</div>
+            <div class="input-wrap">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.22h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.06 6.06l.91-.91a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 21.73 17z"/></svg>
+              <input type="text" placeholder="Ex: 0612345678" id="s-tel">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: LOCALISATION -->
+    <div class="form-card" id="tab-localisation" style="display:none">
+      <div class="form-inner">
+        <div class="form-grid">
+          <div class="field">
+            <div class="field-label">ADRESSE</div>
+            <div class="input-wrap">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <input type="text" placeholder="Ex: 12 rue de la Paix" id="s-adresse">
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label">VILLE</div>
+            <div class="input-wrap">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              <input type="text" placeholder="Ex: Paris" id="s-ville">
+            </div>
+          </div>
+        </div>
+        <div class="form-grid three field-gap">
+          <div class="field">
+            <div class="field-label">CODE POSTAL</div>
+            <div class="input-wrap">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <input type="text" placeholder="Ex: 75001" id="s-cp" maxlength="10">
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label">DÉPARTEMENT</div>
+            <div class="input-wrap">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              <input type="text" placeholder="Ex: 75" id="s-dept" maxlength="3">
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label">PAYS</div>
+            <div class="input-wrap">
+              <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/></svg>
+              <input type="text" placeholder="Ex: France" id="s-pays">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+        <button class="btn-gold" onclick="lancerRecherche()">
+      <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      LANCER LA RECHERCHE
+    </button>
+
+    <p class="secure-note">
+      <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      Recherches chiffrées et sécurisées
+    </p>
+
+    <div id="results-area" class="results-card"></div>
+  </div>
+
+  <!-- PAGE : DOSSIERS -->
+  <div class="page" id="page-dossiers">
+    <div class="dossiers-page">
+      <h1 class="page-title">Mes <span>Dossiers</span></h1>
+      <p class="page-sub">Uploadez vos fichiers CSV, TXT ou JSON — la recherche génère automatiquement une fiche pour chaque personne trouvée.</p>
+
+      <div class="upload-zone" id="dropZone">
+        <input type="file" multiple id="fileInput" accept=".csv,.txt,.tsv,.json" onchange="handleUpload(this.files)">
+        <div class="upload-icon">📂</div>
+        <h3>Glissez vos fichiers ici</h3>
+        <p>ou cliquez pour sélectionner — CSV, TXT, JSON acceptés</p>
+      </div>
+
+      <div class="files-header">
+        <h3>Fichiers (<span id="file-count">0</span>)</h3>
+      </div>
+      <div id="files-list">
+        <div class="empty-state"><div class="empty-icon">🗂️</div><p>Aucun fichier pour l'instant</p></div>
+      </div>
+    </div>
+  </div>
+
+    <!-- PAGE : BDD -->
+  <div class="page" id="page-bdd">
+    <div class="bdd-page">
+      <h1 class="page-title">Base de <span>Données</span></h1>
+      <p class="page-sub">Ajoutez et gérez vos enregistrements directement depuis le panel.</p>
+
+      <div class="bdd-grid">
+        <!-- FORMULAIRE AJOUT -->
+        <div class="bdd-add-card">
+          <h3>
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Nouvel enregistrement
+          </h3>
+
+          <!-- IDENTITÉ -->
+          <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid var(--border)">Identité</div>
+          <div class="bdd-field">
+            <label class="bdd-label">NOM</label>
+            <input class="bdd-input" type="text" placeholder="Ex: Dupont" id="b-nom">
+          </div>
+          <div class="bdd-field">
+            <label class="bdd-label">PRÉNOM</label>
+            <input class="bdd-input" type="text" placeholder="Ex: Jean" id="b-prenom">
+          </div>
+          <div class="bdd-field">
+            <label class="bdd-label">DATE DE NAISSANCE (JJ/MM/AAAA)</label>
+            <input class="bdd-input" type="text" placeholder="Ex: 15/01/1990" id="b-ddn">
+          </div>
+          <div class="bdd-field">
+            <label class="bdd-label">TÉLÉPHONE</label>
+            <input class="bdd-input" type="text" placeholder="Ex: 0612345678" id="b-tel">
+          </div>
+          <div class="bdd-field">
+            <label class="bdd-label">EMAIL</label>
+            <input class="bdd-input" type="text" placeholder="exemple@mail.com" id="b-email">
+          </div>
+          <!-- LOCALISATION -->
+          <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:16px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border)">Localisation</div>
+          <div class="bdd-field">
+            <label class="bdd-label">ADRESSE</label>
+            <input class="bdd-input" type="text" placeholder="Ex: 12 rue de la Paix" id="b-adresse">
+          </div>
+          <div class="bdd-field">
+            <label class="bdd-label">VILLE</label>
+            <input class="bdd-input" type="text" placeholder="Ex: Paris" id="b-ville">
+          </div>
+          <div class="bdd-field">
+            <label class="bdd-label">CODE POSTAL</label>
+            <input class="bdd-input" type="text" placeholder="Ex: 75001" id="b-cp">
+          </div>
+          <div class="bdd-field">
+            <label class="bdd-label">DÉPARTEMENT</label>
+            <input class="bdd-input" type="text" placeholder="Ex: 75" id="b-dept">
+          </div>
+          <div class="bdd-field">
+            <label class="bdd-label">PAYS</label>
+            <input class="bdd-input" type="text" placeholder="Ex: France" id="b-pays">
+          </div>
+          <!-- NOTES -->
+          <div style="font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:16px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--border)">Autre</div>
+          <div class="bdd-field">
+            <label class="bdd-label">NOTES</label>
+            <textarea class="bdd-input" placeholder="Informations complémentaires..." id="b-notes" style="padding:10px 13px; resize:vertical; min-height:70px"></textarea>
+          </div>
+
+          <button class="btn-add" onclick="addBddEntry()">+ AJOUTER</button>
+        </div>
+
+        <!-- TABLE BDD -->
+        <div class="bdd-table-wrap">
+          <div class="bdd-table-header">
+            <h3>Enregistrements (<span id="bdd-count">0</span>)</h3>
+            <div class="search-wrap">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input class="search-bdd" type="text" placeholder="Rechercher..." id="bdd-search" oninput="filterBdd()">
+            </div>
+          </div>
+          <div id="bdd-table-content">
+            <div class="empty-state">
+              <div class="empty-icon">📋</div>
+              <p>Aucun enregistrement</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE : GAMING -->
+  <div class="page" id="page-gaming">
+    <div class="gaming-page">
+      <div class="gaming-badge">
+        <svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12h.01M7 12h2m-1-1v2"/><circle cx="17" cy="12" r="1"/></svg>
+        GAMING
+      </div>
+      <div class="gaming-title">Gaming <span>Hub</span></div>
+      <div class="gaming-underline"></div>
+      <p class="gaming-sub">Recherche un joueur sur toutes les plateformes</p>
+      <div class="gaming-search-wrap">
+        <div class="gaming-search-box">
+          <svg class="gaming-search-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input class="gaming-search-input" type="text" id="gaming-input" placeholder="Pseudo, Discord, License, Steam, IP..." onkeydown="if(event.key==='Enter')lancerGaming()">
+        </div>
+        <button class="gaming-search-btn" onclick="lancerGaming()">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          Lancer le contrôle
+        </button>
+      </div>
+      <div id="gaming-result-area">
+        <div class="gaming-empty">
+          <div class="gaming-avatar-box">
+            <svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="opacity:.35"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          </div>
+          <div class="gaming-ready-title">READY FOR ANALYTICS</div>
+          <p class="gaming-ready-sub">Contrôle technique global : FiveM, Steam, IP tracking. Entrez votre requête pour commencer l'audit.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- PAGE : ADMIN -->
+  <div class="page" id="page-admin">
+    <div class="admin-page">
+      <h1 class="page-title" style="margin-bottom:6px">Panel <span>Admin</span></h1>
+      <p class="page-sub" style="margin-bottom:24px">Supervision du panel — historique et connexions.</p>
+
+      <div class="admin-stats">
+        <div class="admin-stat">
+          <div class="admin-stat-num" id="stat-total">0</div>
+          <div class="admin-stat-label">Connexions totales</div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-num" id="stat-today">0</div>
+          <div class="admin-stat-label">Connectés maintenant</div>
+        </div>
+        <div class="admin-stat">
+          <div class="admin-stat-num" id="stat-recherches">0</div>
+          <div class="admin-stat-label">Recherches totales</div>
+        </div>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="switchAdminTab('histo', this)">🕐 Historique des recherches</button>
+        <button class="admin-tab" onclick="switchAdminTab('conn', this)">👥 Journal des connexions</button>
+      </div>
+
+      <!-- SECTION HISTORIQUE -->
+      <div class="admin-section active" id="admin-histo">
+        <div class="histo-header">
+          <h3>Recherches (<span id="histo-count">0</span>)</h3>
+          <div style="display:flex;gap:8px">
+            <button class="btn-refresh" id="btn-refresh-histo" onclick="refreshHistorique(this)">
+              <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+              Actualiser
+            </button>
+            <button class="histo-clear" onclick="promptClearHistorique()">🗑️ Vider</button>
+          </div>
+        </div>
+        <div id="histo-list">
+          <div class="empty-state"><div class="empty-icon">🕐</div><p>Aucune recherche effectuée</p></div>
+        </div>
+      </div>
+
+      <!-- SECTION CONNEXIONS -->
+      <div class="admin-section" id="admin-conn">
+        <div style="margin-bottom:16px;display:flex;justify-content:space-between;align-items:center">
+          <h3 style="font-family:'Syne',sans-serif;font-size:18px;font-weight:700">Journal des connexions</h3>
+          <button class="btn-refresh" id="btn-refresh-conn" onclick="refreshConnexions(this)">
+            <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            Actualiser
+          </button>
+        </div>
+        <div id="conn-list">
+          <div class="empty-state"><div class="empty-icon">👥</div><p>Aucune connexion enregistrée</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL code secret -->
+  <div class="modal-overlay" id="modal-clear">
+    <div class="modal-box">
+      <h3>🔐 Code requis</h3>
+      <p>Entrez le code secret pour vider l'historique</p>
+      <input class="modal-input" type="password" id="modal-code" placeholder="••••••" maxlength="10" onkeydown="if(event.key==='Enter')confirmClear()">
+      <div class="modal-error" id="modal-error">Code incorrect</div>
+      <div class="modal-btns">
+        <button class="modal-cancel" onclick="closeModal()">Annuler</button>
+        <button class="modal-confirm" onclick="confirmClear()">Confirmer</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span id="toast-icon">✅</span>
+  <span id="toast-msg">Action réussie</span>
+</div>
+
+<script>
+// ===== NAV =====
+function switchPage(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  btn.classList.add('active');
+}
+function switchTab(tab, btn) {
+  ['identite','localisation'].forEach(t => {
+    const el = document.getElementById('tab-' + t);
+    if (el) el.style.display = 'none';
+  });
+  document.querySelectorAll('.sec-tab').forEach(t => t.classList.remove('active'));
+  const target = document.getElementById('tab-' + tab);
+  if (target) target.style.display = 'block';
+  btn.classList.add('active');
+}
+function switchAdminTab(tab, btn) {
+  document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('admin-' + tab).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ===== TOAST =====
+function showToast(msg, icon = '✅') {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  document.getElementById('toast-icon').textContent = icon;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ===== HELPERS =====
+function getFileIcon(name) {
+  const ext = name.split('.').pop().toLowerCase();
+  const m = {pdf:'📄',doc:'📝',docx:'📝',xls:'📊',xlsx:'📊',csv:'📊',txt:'📃',json:'⚙️',jpg:'🖼️',jpeg:'🖼️',png:'🖼️',mp4:'🎬',mp3:'🎵',zip:'🗜️'};
+  return m[ext] || '📁';
+}
+function formatSize(b) {
+  if (!b || isNaN(b)) return b || '—';
+  if (b < 1024) return b + ' o';
+  if (b < 1048576) return (b/1024).toFixed(1) + ' Ko';
+  return (b/1048576).toFixed(1) + ' Mo';
+}
+function highlightKeywords(text, keywords) {
+  let r = text.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  keywords.forEach(k => {
+    const e = k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+    r = r.replace(new RegExp('('+e+')','gi'),'<mark style="background:rgba(74,158,255,0.25);color:#7bb8ff;border-radius:3px;padding:0 2px">$1</mark>');
+  });
+  return r;
+}
+
+// ===== STATE =====
+let currentUser = 'Admin';
+const USERS = { 'Ziyed': 'Ziizoumgl', 'Primo': 'Primo300k', 'Bilal': 'Bilou6z' };
+let storedFiles = [];
+let bddCache = [];
+let histoCache = [];
+let connCache = [];
+let ficheData = [];
+
+// ===== FICHIERS =====
+async function loadFiles() {
+  try { const r = await fetch('/api/files'); storedFiles = await r.json(); renderFiles(); } catch(e) {}
+}
+function renderFiles() {
+  const list = document.getElementById('files-list');
+  const countEl = document.getElementById('file-count');
+  if (countEl) countEl.textContent = storedFiles.length;
+  if (!list) return;
+  if (!storedFiles.length) { list.innerHTML = '<div class="empty-state"><div class="empty-icon">🗂️</div><p>Aucun fichier</p></div>'; return; }
+  list.innerHTML = storedFiles.map(f => `
+    <div class="file-item">
+      <div class="file-icon">${getFileIcon(f.name)}</div>
+      <div class="file-info">
+        <div class="file-name">${f.name} <span style="font-size:10px;background:rgba(74,158,255,.15);border:1px solid rgba(74,158,255,.3);color:#7bb8ff;border-radius:5px;padding:1px 7px;margin-left:6px">✓ Indexé</span></div>
+        <div class="file-meta">${f.size||'—'} · ${f.date||''}${f.addedBy?' par <strong>'+f.addedBy+'</strong>':''}</div>
+      </div>
+      <div class="file-actions">
+        <button class="btn-danger" onclick="deleteFile('${f.id}')">✕</button>
+      </div>
+    </div>`).join('');
+}
+async function handleUpload(files) {
+  for (const file of Array.from(files)) {
+    showToast('Lecture de ' + file.name + '...', '⏳');
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+      const entry = { name: file.name, size: formatSize(file.size), addedBy: currentUser, date: new Date().toLocaleDateString('fr-FR'), textContent: e.target.result };
+      try {
+        const res = await fetch('/api/files', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(entry) });
+        const saved = await res.json();
+        storedFiles.unshift(saved);
+        renderFiles();
+        showToast(file.name + ' ajouté ✓');
+      } catch(err) { showToast('Erreur upload', '❌'); }
+    };
+    reader.readAsText(file, 'UTF-8');
+  }
+}
+async function deleteFile(id) {
+  await fetch('/api/files/' + id, { method:'DELETE' });
+  storedFiles = storedFiles.filter(x => x.id !== id);
+  renderFiles();
+  showToast('Fichier supprimé', '🗑️');
+}
+
+// ===== BDD =====
+function getBddEntries() { return bddCache; }
+async function loadBdd() {
+  try { const r = await fetch('/api/bdd'); bddCache = await r.json(); renderBdd(); } catch(e) {}
+}
+function renderBdd(filter = '') {
+  const countEl = document.getElementById('bdd-count');
+  if (countEl) countEl.textContent = bddCache.length;
+  const content = document.getElementById('bdd-table-content');
+  if (!content) return;
+  const filtered = filter ? bddCache.filter(e => JSON.stringify(e).toLowerCase().includes(filter.toLowerCase())) : bddCache;
+  if (!filtered.length) { content.innerHTML = `<div class="empty-state"><div class="empty-icon">📋</div><p>${filter?'Aucun résultat':'Aucun enregistrement'}</p></div>`; return; }
+  const rows = filtered.map((e,i) => `<tr>
+    <td style="color:var(--text-dim)">${i+1}</td>
+    <td><strong>${e.nom||''}</strong></td><td>${e.prenom||''}</td>
+    <td>${e.ddn||'—'}</td><td>${e.tel||'—'}</td><td>${e.email||'—'}</td><td>${e.ville||'—'}</td>
+    <td><button class="btn-danger" onclick="deleteBddEntry('${e.id}')">✕</button></td>
+  </tr>`).join('');
+  content.innerHTML = `<table><thead><tr><th>#</th><th>NOM</th><th>PRÉNOM</th><th>DDN</th><th>TÉL</th><th>EMAIL</th><th>VILLE</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+async function addBddEntry() {
+  const nom = document.getElementById('b-nom').value.trim();
+  const prenom = document.getElementById('b-prenom').value.trim();
+  if (!nom || !prenom) { showToast('Nom et prénom requis', '⚠️'); return; }
+  const body = { nom, prenom,
+    ddn: document.getElementById('b-ddn').value.trim(),
+    tel: document.getElementById('b-tel').value.trim(),
+    email: document.getElementById('b-email').value.trim(),
+    adresse: document.getElementById('b-adresse').value.trim(),
+    ville: document.getElementById('b-ville').value.trim(),
+    cp: document.getElementById('b-cp').value.trim(),
+    dept: document.getElementById('b-dept').value.trim(),
+    pays: document.getElementById('b-pays').value.trim(),
+    notes: document.getElementById('b-notes').value.trim()
+  };
+  try {
+    const res = await fetch('/api/bdd', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body) });
+    const saved = await res.json();
+    bddCache.unshift(saved);
+    renderBdd();
+    ['b-nom','b-prenom','b-ddn','b-tel','b-email','b-adresse','b-ville','b-cp','b-dept','b-pays','b-notes'].forEach(id => { const el = document.getElementById(id); if(el) el.value=''; });
+    showToast(nom + ' ' + prenom + ' ajouté');
+  } catch(e) { showToast('Erreur BDD', '❌'); }
+}
+async function deleteBddEntry(id) {
+  await fetch('/api/bdd/' + id, { method:'DELETE' });
+  bddCache = bddCache.filter(e => e.id !== id);
+  renderBdd();
+  showToast('Entrée supprimée', '🗑️');
+}
+function filterBdd() { renderBdd(document.getElementById('bdd-search').value); }
+
+// ===== HISTORIQUE =====
+async function loadHistorique() {
+  try { const r = await fetch('/api/historique'); histoCache = await r.json(); renderHistorique(); } catch(e) {}
+}
+async function addToHistorique(keywords, resultCount) {
+  const entry = { user: currentUser, keywords, resultCount, date: new Date().toLocaleDateString('fr-FR'), time: new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}) };
+  try {
+    const res = await fetch('/api/historique', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(entry) });
+    const saved = await res.json();
+    histoCache.unshift(saved);
+    renderHistorique();
+  } catch(e) {}
+}
+function renderHistorique() {
+  const countEl = document.getElementById('histo-count');
+  if (countEl) countEl.textContent = histoCache.length;
+  const el3 = document.getElementById('stat-recherches');
+  if (el3) el3.textContent = histoCache.length;
+  const list = document.getElementById('histo-list');
+  if (!list) return;
+  if (!histoCache.length) { list.innerHTML = '<div class="empty-state"><div class="empty-icon">🕐</div><p>Aucune recherche</p></div>'; return; }
+  list.innerHTML = histoCache.map(item => `
+    <div class="histo-item">
+      <div class="histo-icon">🔍</div>
+      <div class="histo-info">
+        <div class="histo-keywords">${(item.keywords||[]).map(k=>`<span>${k}</span>`).join('')} <span class="histo-user">👤 ${item.user||'?'}</span></div>
+        <div class="histo-meta">📅 ${item.date} à ${item.time}</div>
+      </div>
+      <div class="histo-results ${item.resultCount>0?'found':'empty'}">${item.resultCount>0?item.resultCount+' résultat(s)':'Aucun résultat'}</div>
+    </div>`).join('');
+}
+async function refreshHistorique(btn) {
+  if (btn) btn.classList.add('spinning');
+  await loadHistorique();
+  if (btn) setTimeout(() => btn.classList.remove('spinning'), 400);
+  showToast('Historique actualisé');
+}
+function promptClearHistorique() {
+  document.getElementById('modal-code').value = '';
+  document.getElementById('modal-error').style.display = 'none';
+  document.getElementById('modal-clear').classList.add('open');
+  setTimeout(() => document.getElementById('modal-code').focus(), 100);
+}
+function closeModal() { document.getElementById('modal-clear').classList.remove('open'); }
+function confirmClear() {
+  if (document.getElementById('modal-code').value.trim() === '151004') {
+    fetch('/api/historique', {method:'DELETE'}).then(() => { histoCache=[]; closeModal(); renderHistorique(); showToast('Historique vidé', '🗑️'); });
+  } else {
+    document.getElementById('modal-error').style.display = 'block';
+    document.getElementById('modal-code').value = '';
+  }
+}
+
+// ===== CONNEXIONS =====
+async function loadConnexions() {
+  try { const r = await fetch('/api/connexions'); connCache = await r.json(); renderConnexions(); } catch(e) {}
+}
+async function logConnexion(username) {
+  try {
+    const res = await fetch('/api/connexions', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:username,online:true}) });
+    const entry = await res.json();
+    const idx = connCache.findIndex(c => c.user===username);
+    if (idx !== -1) connCache[idx] = entry; else connCache.push(entry);
+    renderConnexions();
+  } catch(e) {}
+}
+async function markOffline(username) {
+  try {
+    const res = await fetch('/api/connexions', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({user:username,online:false,lastSeen:new Date().toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}) });
+    const entry = await res.json();
+    const idx = connCache.findIndex(c => c.user===username);
+    if (idx !== -1) connCache[idx] = entry;
+    renderConnexions();
+  } catch(e) {}
+}
+function renderConnexions() {
+  const list = document.getElementById('conn-list');
+  const el1 = document.getElementById('stat-total'), el2 = document.getElementById('stat-today');
+  if (el1) el1.textContent = connCache.length;
+  if (el2) el2.textContent = connCache.filter(c=>c.online).length;
+  if (!list) return;
+  if (!connCache.length) { list.innerHTML = '<div class="empty-state"><div class="empty-icon">👥</div><p>Aucune connexion</p></div>'; return; }
+  const sorted = [...connCache].sort((a,b) => (a.online&&!b.online)?-1:(!a.online&&b.online)?1:0);
+  list.innerHTML = sorted.map(item => {
+    const isOnline = item.online;
+    const isMe = item.user === currentUser;
+    return `<div class="conn-item" style="${isOnline?'border-color:rgba(76,175,80,0.3)':'border-color:rgba(180,50,50,0.2)'}">
+      <div class="conn-avatar" style="${isOnline?'background:rgba(76,175,80,0.15)':'background:rgba(180,50,50,0.1)'}">👤</div>
+      <div class="conn-info">
+        <div class="conn-name">${item.user}
+          ${isOnline?'<span style="font-size:11px;color:#4caf50;background:rgba(76,175,80,0.12);border:1px solid rgba(76,175,80,0.3);border-radius:20px;padding:2px 8px;margin-left:6px">● Connecté</span>':'<span style="font-size:11px;color:#e07070;background:rgba(180,50,50,0.1);border:1px solid rgba(180,50,50,0.3);border-radius:20px;padding:2px 8px;margin-left:6px">○ Déconnecté</span>'}
+          ${isMe?'<span style="font-size:10px;background:var(--gold-dim);color:var(--gold);border:1px solid var(--border2);border-radius:5px;padding:1px 7px;margin-left:4px">Vous</span>':''}
+        </div>
+        <div class="conn-time">${isOnline?'🟢 Connecté le '+item.date+' à '+item.time:'🔴 Déconnecté · Dernière co le '+item.date+' à '+(item.lastSeen||item.time)}</div>
+      </div>
+      ${isOnline?'<div class="conn-badge"></div>':'<div style="width:8px;height:8px;background:#e07070;border-radius:50%;flex-shrink:0;opacity:.6"></div>'}
+    </div>`;
+  }).join('');
+}
+async function refreshConnexions(btn) {
+  if (btn) btn.classList.add('spinning');
+  await loadConnexions();
+  if (btn) setTimeout(() => btn.classList.remove('spinning'), 400);
+  showToast('Connexions actualisées');
+}
+
+// ===== PARSER INTELLIGENT =====
+function parseCSVLine(line) {
+  const result = []; let current = '', inQuotes = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') { inQuotes = !inQuotes; }
+    else if ((ch === ',' || ch === ';' || ch === '\t') && !inQuotes) { result.push(current.trim()); current = ''; }
+    else { current += ch; }
+  }
+  result.push(current.trim());
+  return result;
+}
+
+const PERSON_START_KEYS = ['nom','name','prénom','prenom','id','pseudo','username','joueur','client','employé','employe','personne'];
+
+function smartParse(text, keyword) {
+  const kl = keyword.toLowerCase();
+
+  // 1) JSON
+  const trimmed = text.trim();
+  if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+    try {
+      const data = JSON.parse(text);
+      const arr = Array.isArray(data) ? data : [data];
+      return arr.filter(obj => JSON.stringify(obj).toLowerCase().includes(kl));
+    } catch(e) {}
+  }
+
+  const lines = text.split('\n').map(l => l.trim()).filter(l => l);
+
+  // 2) CSV avec headers
+  if (lines.length >= 2) {
+    const sep = lines[0].includes(';') ? ';' : lines[0].includes('\t') ? '\t' : lines[0].includes(',') ? ',' : null;
+    if (sep && (lines[0].split(sep).length >= 2)) {
+      const headers = parseCSVLine(lines[0]);
+      const rows = [];
+      for (let i = 1; i < lines.length; i++) {
+        if (!lines[i]) continue;
+        const vals = parseCSVLine(lines[i]);
+        const row = {};
+        headers.forEach((h, idx) => { if (vals[idx] !== undefined && vals[idx] !== '') row[h.trim()] = vals[idx].trim(); });
+        if (Object.keys(row).length > 0 && JSON.stringify(row).toLowerCase().includes(kl)) rows.push(row);
+      }
+      if (rows.length > 0) return rows;
+    }
+  }
+
+  // 3) Format "Clé : Valeur" — regroupement intelligent
+  const rows = [];
+  let current = {};
+  const seenKeys = new Set();
+  let firstKey = null;
+
+  const flushRow = () => {
+    if (Object.keys(current).length > 0) {
+      if (JSON.stringify(current).toLowerCase().includes(kl)) rows.push({...current});
+      current = {};
+      seenKeys.clear();
+    }
+  };
+
+  lines.forEach(line => {
+    if (!line) { flushRow(); firstKey = null; return; }
+
+    const match = line.match(/^([^:=|]+?)\s*[:=|]\s*(.+)$/);
+    if (match) {
+      const key = match[1].trim();
+      const val = match[2].trim();
+      const keyLow = key.toLowerCase();
+
+      // Nouveau bloc si on revoit une clé "personne" déjà vue
+      if (seenKeys.has(keyLow) && PERSON_START_KEYS.some(pk => keyLow.includes(pk))) {
+        flushRow();
+        firstKey = null;
+      }
+
+      if (!firstKey) firstKey = key;
+      current[key] = val;
+      seenKeys.add(keyLow);
+    } else {
+      // Ligne sans séparateur
+      if (Object.keys(current).length > 0) {
+        current['_extra'] = (current['_extra'] ? current['_extra'] + ' | ' : '') + line;
+      } else {
+        // Début de bloc potentiel
+        flushRow();
+        current['Info'] = line;
+      }
+    }
+  });
+  flushRow();
+
+  if (rows.length > 0) return rows;
+
+  // 4) Texte libre — contexte autour des lignes qui matchent
+  const freeRows = [];
+  for (let i = 0; i < lines.length; i++) {
+    if (lines[i].toLowerCase().includes(kl)) {
+      const ctx = {};
+      const start = Math.max(0, i-3), end = Math.min(lines.length-1, i+3);
+      for (let j = start; j <= end; j++) {
+        const m = lines[j].match(/^([^:=]+?)\s*[:=]\s*(.+)$/);
+        if (m) ctx[m[1].trim()] = m[2].trim();
+        else if (lines[j]) ctx['Ligne '+(j-start+1)] = lines[j];
+      }
+      if (Object.keys(ctx).length > 0) freeRows.push(ctx);
+      i = end;
+    }
+  }
+  return freeRows;
+}
+
+function buildFicheFromCSV(file, keyword) {
+  if (!file.textContent) return null;
+  const rows = smartParse(file.textContent, keyword);
+  return rows && rows.length ? { filename: file.name, rows } : null;
+}
+
+// ===== FICHE POPUP =====
+function isAddressField(key) {
+  const kl = key.toLowerCase();
+  return ['adresse','address','rue','street','ville','city','localisation','location'].some(a => kl.includes(a));
+}
+function openMaps(address) {
+  window.open('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(address), '_blank');
+}
+function closeFiche(e) {
+  if (e.target === document.getElementById('fiche-overlay')) document.getElementById('fiche-overlay').classList.remove('open');
+}
+function openFiche(idx) {
+  const entry = ficheData[idx];
+  if (!entry) return;
+  const row = entry.row;
+  const nom = row['Identité']||row['Nom']||row['NOM']||row['nom']||row['Name']||row['name']||row['Info']||Object.values(row)[0]||'Résultat';
+  document.getElementById('fiche-popup-title').textContent = nom;
+  document.getElementById('fiche-popup-source').textContent = '📂 Source : ' + entry.filename;
+  const fields = Object.entries(row).filter(([k,v]) => v && v.toString().trim() && !k.startsWith('_'));
+  document.getElementById('fiche-popup-body').innerHTML = fields.map(([key, val]) => {
+    const isAddr = isAddressField(key);
+    const valHtml = isAddr
+      ? `<div class="fiche-popup-field-value" style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+          <span>${val}</span>
+          <button onclick="openMaps('${val.replace(/'/g,"\\'")}')" style="flex-shrink:0;padding:5px 10px;background:rgba(74,158,255,.15);border:1px solid rgba(74,158,255,.3);border-radius:7px;color:#7bb8ff;font-size:11px;cursor:pointer">📍 Maps</button>
+        </div>`
+      : `<div class="fiche-popup-field-value">${val}</div>`;
+    return `<div class="fiche-popup-field"><div class="fiche-popup-field-label">${key}</div>${valHtml}</div>`;
+  }).join('');
+  document.getElementById('fiche-overlay').classList.add('open');
+}
+
+// ===== RECHERCHE =====
+async function lancerRecherche() {
+  if (!bddCache.length) { try { const r = await fetch('/api/bdd'); bddCache = await r.json(); } catch(e) {} }
+  if (!storedFiles.length) { try { const r = await fetch('/api/files'); storedFiles = await r.json(); } catch(e) {} }
+
+  const ids = ['s-nom','s-prenom','s-tel','s-jour','s-mois','s-annee','s-adresse','s-ville','s-cp','s-dept','s-pays'];
+  const keywords = ids.map(id => { const el = document.getElementById(id); return el ? el.value.trim() : ''; }).filter(k => k.length > 0);
+  if (!keywords.length) { showToast('Renseignez au moins un critère', '⚠️'); return; }
+
+  const area = document.getElementById('results-area');
+  area.innerHTML = '<div class="empty-state"><div class="empty-icon">⏳</div><p>Recherche...</p></div>';
+
+  const bddMatches = bddCache.filter(e => {
+    const h = JSON.stringify(e).toLowerCase();
+    return keywords.every(k => h.includes(k.toLowerCase()));
+  });
+  const fileMatches = storedFiles.filter(f => {
+    if (!f.textContent) return false;
+    const content = f.textContent.toLowerCase();
+    return keywords.every(k => content.includes(k.toLowerCase()));
+  });
+
+  ficheData = [];
+  let html = '';
+
+  if (bddMatches.length) {
+    html += `<div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:12px;font-weight:600">📋 Base de données (${bddMatches.length})</div>`;
+    html += bddMatches.map(e => {
+      const idx = ficheData.length;
+      const row = {};
+      if (e.nom||e.prenom) row['Identité'] = ((e.nom||'')+' '+(e.prenom||'')).trim();
+      if (e.ddn) row['Date de naissance'] = e.ddn;
+      if (e.tel) row['Téléphone'] = e.tel;
+      if (e.email) row['Email'] = e.email;
+      if (e.adresse) row['Adresse'] = e.adresse;
+      if (e.ville) row['Ville'] = e.ville;
+      if (e.cp) row['Code postal'] = e.cp;
+      if (e.dept) row['Département'] = e.dept;
+      if (e.pays) row['Pays'] = e.pays;
+      if (e.notes) row['Notes'] = e.notes;
+      ficheData.push({row, filename:'Base de données'});
+      const preview = [e.ddn?'📅 '+e.ddn:'',e.tel?'📞 '+e.tel:'',e.ville?'📍 '+e.ville:''].filter(Boolean).join(' · ');
+      return `<div class="result-item clickable" onclick="openFiche(${idx})">
+        <div class="result-avatar">👤</div>
+        <div class="result-info">
+          <div class="result-name">${e.nom||''} ${e.prenom||''}</div>
+          <div class="result-details" style="margin-top:4px">${preview}</div>
+          <div class="fiche-hint">👆 Cliquer pour la fiche complète</div>
+        </div>
+        <span class="tag">BDD</span>
+      </div>`;
+    }).join('');
+  }
+
+  if (fileMatches.length) {
+    html += `<div style="font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin:20px 0 12px;font-weight:600">👤 Fichiers</div>`;
+    fileMatches.forEach(f => {
+      const parsed = buildFicheFromCSV(f, keywords[0]);
+      if (parsed && parsed.rows.length) {
+        parsed.rows.forEach(row => {
+          const idx = ficheData.length;
+          ficheData.push({row, filename: f.name});
+          const nom = row['Identité']||row['Nom']||row['NOM']||row['nom']||row['Name']||row['Info']||Object.values(row)[0]||'Résultat';
+          const preview = Object.entries(row).slice(0,3).filter(([k,v])=>v&&!k.startsWith('_')).map(([k,v])=>k+': '+v).join(' · ');
+          html += `<div class="result-item clickable" onclick="openFiche(${idx})">
+            <div class="result-avatar">👤</div>
+            <div class="result-info">
+              <div class="result-name">${nom}</div>
+              <div class="result-details" style="margin-top:4px;font-size:12px">${preview}</div>
+              <div class="fiche-hint">👆 Cliquer pour la fiche complète</div>
+            </div>
+            <span class="tag">📂 ${f.name}</span>
+          </div>`;
+        });
+      } else {
+        const lines = f.textContent.split('\n').filter(l => keywords.every(k => l.toLowerCase().includes(k.toLowerCase())));
+        lines.slice(0,5).forEach(line => {
+          const idx = ficheData.length;
+          ficheData.push({row:{'Contenu':line.trim(),'Source':f.name}, filename:f.name});
+          html += `<div class="result-item clickable" onclick="openFiche(${idx})">
+            <div class="result-avatar">📄</div>
+            <div class="result-info">
+              <div class="result-name" style="font-size:13px">${line.trim().substring(0,80)}</div>
+              <div class="fiche-hint">👆 Cliquer pour la fiche complète</div>
+            </div>
+            <span class="tag">${f.name}</span>
+          </div>`;
+        });
+      }
+    });
+  }
+
+  if (!html) {
+    area.innerHTML = '<div class="empty-state"><div class="empty-icon">🔍</div><p>Aucun résultat trouvé</p></div>';
+    addToHistorique(keywords, 0);
+    showToast('Aucun résultat', '❌');
+    return;
+  }
+  area.innerHTML = html;
+  addToHistorique(keywords, bddMatches.length + fileMatches.length);
+  showToast((bddMatches.length + fileMatches.length) + ' résultat(s)');
+}
+
+// ===== GAMING =====
+async function lancerGaming() {
+  const q = document.getElementById('gaming-input').value.trim();
+  if (!q) { showToast('Entrez un pseudo, IP ou licence', '⚠️'); return; }
+  const area = document.getElementById('gaming-result-area');
+  area.innerHTML = '<div class="gaming-empty"><div class="gaming-ready-title" style="opacity:.4">Analyse en cours...</div></div>';
+  if (!bddCache.length) { try { const r = await fetch('/api/bdd'); bddCache = await r.json(); } catch(e) {} }
+  if (!storedFiles.length) { try { const r = await fetch('/api/files'); storedFiles = await r.json(); } catch(e) {} }
+  const ql = q.toLowerCase();
+  const bddM = bddCache.filter(e => JSON.stringify(e).toLowerCase().includes(ql));
+  const fileM = storedFiles.filter(f => f.textContent && f.textContent.toLowerCase().includes(ql));
+  if (!bddM.length && !fileM.length) {
+    area.innerHTML = `<div class="gaming-empty"><div class="gaming-avatar-box"><svg width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24" style="opacity:.35"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div><div class="gaming-ready-title">AUCUN RÉSULTAT</div><p class="gaming-ready-sub">Aucune correspondance pour "${q}".</p></div>`;
+    showToast('Aucun résultat', '❌'); return;
+  }
+  ficheData = [];
+  let html = '';
+  bddM.forEach(e => {
+    const idx = ficheData.length;
+    const row = {};
+    if (e.nom||e.prenom) row['Identité'] = ((e.nom||'')+' '+(e.prenom||'')).trim();
+    if (e.ddn) row['Date naissance'] = e.ddn;
+    if (e.tel) row['Téléphone'] = e.tel;
+    if (e.email) row['Email'] = e.email;
+    if (e.adresse) row['Adresse'] = e.adresse;
+    if (e.ville) row['Ville'] = e.ville;
+    if (e.notes) row['Notes'] = e.notes;
+    ficheData.push({row, filename:'Base de données'});
+    html += `<div class="result-item clickable" onclick="openFiche(${idx})" style="margin-bottom:10px">
+      <div class="result-avatar">🎮</div>
+      <div class="result-info">
+        <div class="result-name">${e.nom||''} ${e.prenom||''}</div>
+        <div class="result-details" style="margin-top:4px">${e.tel?'📞 '+e.tel+' ':''} ${e.ville?'📍 '+e.ville:''}</div>
+        <div class="fiche-hint">👆 Cliquer pour la fiche</div>
+      </div><span class="tag">BDD</span></div>`;
+  });
+  fileM.forEach(f => {
+    const parsed = buildFicheFromCSV(f, q);
+    if (parsed && parsed.rows.length) {
+      parsed.rows.forEach(row => {
+        const idx = ficheData.length;
+        ficheData.push({row, filename:f.name});
+        const nom = row['Identité']||row['Nom']||row['nom']||row['Name']||row['Info']||Object.values(row)[0]||'Résultat';
+        const preview = Object.entries(row).slice(0,3).filter(([k,v])=>v&&!k.startsWith('_')).map(([k,v])=>k+': '+v).join(' · ');
+        html += `<div class="result-item clickable" onclick="openFiche(${idx})" style="margin-bottom:10px">
+          <div class="result-avatar">📄</div>
+          <div class="result-info">
+            <div class="result-name">${nom}</div>
+            <div class="result-details" style="font-size:12px;margin-top:4px">${preview}</div>
+            <div class="fiche-hint">👆 Cliquer pour la fiche</div>
+          </div><span class="tag">${f.name}</span></div>`;
+      });
+    }
+  });
+  area.innerHTML = html || '<div class="gaming-empty"><div class="gaming-ready-title">Aucun résultat</div></div>';
+  showToast((bddM.length+fileM.length)+' résultat(s)');
+}
+
+// ===== INIT =====
+async function initApp() {
+  await Promise.all([
+    fetch('/api/files').then(r=>r.json()).then(d=>{storedFiles=d;renderFiles();}).catch(()=>{}),
+    loadBdd(), loadHistorique(), loadConnexions()
+  ]);
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  currentUser = 'Admin';
+  initApp();
+  const dz = document.getElementById('dropZone');
+  if (dz) {
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+    dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag-over'); handleUpload(e.dataTransfer.files); });
+  }
+});
+</script>
+
+<!-- POPUP FICHE EMPLOYÉ -->
+<div id="fiche-overlay" onclick="closeFiche(event)">
+  <div class="fiche-popup" id="fiche-popup">
+    <div class="fiche-popup-header">
+      <div class="fiche-popup-avatar">👤</div>
+      <div style="flex:1">
+        <div class="fiche-popup-title" id="fiche-popup-title">—</div>
+        <div class="fiche-popup-source" id="fiche-popup-source">—</div>
+      </div>
+      <button class="fiche-popup-close" onclick="document.getElementById('fiche-overlay').classList.remove('open')">✕</button>
+    </div>
+    <div class="fiche-popup-body" id="fiche-popup-body"></div>
+  </div>
+</div>
+
+</body>
+</html>
